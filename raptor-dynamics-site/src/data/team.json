@@ -48,54 +48,52 @@
         "linkedin": "https://www.linkedin.com/in/dr-anand-a-34646212"
       }
     ],
-    "studentRoles": [
-      {
+    
+"studentRoles": [
+  {
+    "members": ["Diksha"],
+    "role": "President",
+    "desc": "Overall club leadership and external representation."
+  },
+  {
+    "members": ["Thaman S N"],
+    "role": "President-Elect",
+    "desc": "Supporting leadership and continuity planning."
+  },
+  {
+    "members": ["P Sinchan Rao"],
+    "role": "Technical & Development Lead",
+    "desc": "Overseeing project progress and coordinating technical development."
+  },
+  {
+    "members": ["Kumar"],
+    "role": "Operations & Safety Lead",
+    "desc": "Managing safe flight operations, calibration, and pre-flight and post-flight checks."
+  },
+  
+  {
+    "members": ["Asma Banu", "Shivshankar", "Joel Babu", "Mohammed Rayan Hussain"],
+    "role": "Event Management Lead",
+    "desc": "Coordinating event planning, execution, posters, reports, and approval letters."
+  },
+  {
+    "members": ["Achal K"],
+    "role": "Media Lead",
+    "desc": "Managing photography, videography, editing, social media, and website media content."
+  },
+  {
+    "members": ["Pradhaan M N"],
+    "role": "Research & Analytics Lead",
+    "desc": "Analyzing drone failures, researching emerging technologies, defining problems, and developing flight optimization algorithms."
+  },
+  {
+    "members": ["Karthik K Bhat"],
+    "role": "Accounts & Logistics Lead",
+    "desc": "Managing budgets, expenditure records, bills of materials, and component allocation."
+  }
+],
+
         "members": [
-          "Diksha"
-        ],
-        "role": "Student President",
-        "desc": "Overall club leadership and external representation"
-      },
-      {
-        "members": [
-          "Thaman S N"
-        ],
-        "role": "President Elect",
-        "desc": "Supporting leadership and continuity planning"
-      },
-      {
-        "members": [
-          "P Sinchan Rao"
-        ],
-        "role": "Technical & Development",
-        "desc": "Leading all UAV build, R&D, and engineering work"
-      },
-      {
-        "members": [
-          "Kumar",
-          "Karthik K Bhat"
-        ],
-        "role": "Operational Safety",
-        "desc": "Flight operations management and safety compliance"
-      },
-      {
-        "members": [
-          "Asma Banu",
-          "Shivshankar"
-        ],
-        "role": "Training & Events",
-        "desc": "Workshops, competitions, and community engagements"
-      },
-      {
-        "members": [
-          "Pradhaan M N",
-          "Achal K"
-        ],
-        "role": "Media & Logistics",
-        "desc": "Club records, media production, and resource management"
-      }
-    ],
-    "members": [
       "Arya Rajani Mishra",
       "Jnanethri M",
       "Rahul D N",
@@ -104,16 +102,10 @@
       "Lipika M Rao",
       "RDSS Divyamsh",
       "Chinmayee K",
-      "S Madumitha",
       "Shailie Sinha",
-      "Achintya Shastry K",
-      "Gagan Subbaiah ML",
-      "Pramath N",
+      "Gagan Subbaiah M L",
+      "Pramath N G",
       "Sudhan S Kulal"
-    ],
-    "executiveMembers": [
-      "Joel Babu",
-      "Mohammed Rayan Hussain"
     ]
   },
   "studentPhotoMap": {
@@ -138,7 +130,9 @@
     "RDSS Divyamsh": "Divyamsh.jpeg",
     "Chinmayee K": "Chinmayee K.jpeg",
     "Shailie Sinha": "shaile.jpeg",
-    "Sudhan S Kulal": "sudan.jpeg"
+    "Sudhan S Kulal": "sudan.jpeg",
+    "Gagan Subbaiah M L": "gagan.jpeg",
+    "Pramath N G": "pramath.jpeg"
   },
   "photoMap": {
     "Dr. Nagendra Parashar": "nagendra parashar.jpg",

@@ -195,7 +195,7 @@ export default function CustomCursor() {
       if (rafId) cancelAnimationFrame(rafId)
     }
   }, [mouseX, mouseY])
-
+  return null;  
   return (
     <motion.div
       style={{

@@ -4,79 +4,125 @@ import { motion, useScroll, useTransform } from 'framer-motion'
 /**
  * HeroCanvas — subtle, refined animated background
  */
+
 function HeroCanvas() {
   const canvasRef = useRef(null)
 
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
+
     const ctx = canvas.getContext('2d')
-    let animId, t = 0
-    let W = 0, H = 0
+    if (!ctx) return
+
+    let animId = null
+    let t = 0
+    let W = 0
+    let H = 0
+    let isIntersecting = false
 
     const resize = () => {
       W = canvas.offsetWidth
       H = canvas.offsetHeight
-      canvas.width  = W * window.devicePixelRatio
-      canvas.height = H * window.devicePixelRatio
-      ctx.scale(window.devicePixelRatio, window.devicePixelRatio)
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+
+      canvas.width = Math.round(W * dpr)
+      canvas.height = Math.round(H * dpr)
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
-    resize()
-    window.addEventListener('resize', resize)
 
     const draw = () => {
       ctx.clearRect(0, 0, W, H)
 
-      // ── Subtle grid ──────────────────────────────────
+      // Subtle grid
       const gs = 72
       ctx.strokeStyle = 'rgba(232,255,0,0.028)'
       ctx.lineWidth = 0.5
-      for (let x = 0; x < W; x += gs) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke() }
-      for (let y = 0; y < H; y += gs) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke() }
 
-      // ── Very slow diagonal light sweep ───────────────
-      ctx.strokeStyle = 'rgba(232,255,0,0.022)'
-      ctx.lineWidth = 0.6
-      for (let i = -4; i < 10; i++) {
-        const off = ((t * 0.15 + i * 240) % (W + H))
-        ctx.beginPath(); ctx.moveTo(off, 0); ctx.lineTo(off - H * 0.55, H); ctx.stroke()
+      ctx.beginPath()
+
+      for (let x = 0; x < W; x += gs) {
+        ctx.moveTo(x, 0)
+        ctx.lineTo(x, H)
       }
 
-      // ── Soft scanline ────────────────────────────────
+      for (let y = 0; y < H; y += gs) {
+        ctx.moveTo(0, y)
+        ctx.lineTo(W, y)
+      }
+
+      ctx.stroke()
+
+      // Slow diagonal light sweep
+      ctx.strokeStyle = 'rgba(232,255,0,0.022)'
+      ctx.lineWidth = 0.6
+      ctx.beginPath()
+
+      for (let i = -4; i < 10; i++) {
+        const off = ((t * 0.15 + i * 240) % (W + H))
+        ctx.moveTo(off, 0)
+        ctx.lineTo(off - H * 0.55, H)
+      }
+
+      ctx.stroke()
+
+      // Soft scanline
       const scanY = (t * 0.5) % H
-      const sg = ctx.createLinearGradient(0, scanY - 130, 0, scanY + 130)
+      const sg = ctx.createLinearGradient(
+        0, scanY - 130, 0, scanY + 130
+      )
+
       sg.addColorStop(0, 'transparent')
       sg.addColorStop(0.5, 'rgba(232,255,0,0.014)')
       sg.addColorStop(1, 'transparent')
+
       ctx.fillStyle = sg
       ctx.fillRect(0, scanY - 130, W, 260)
 
-      // ── Slow expanding rings ──────────────────────────
-      const rcx = W * 0.76, rcy = H * 0.44
+      // Slow expanding rings
+      const rcx = W * 0.76
+      const rcy = H * 0.44
+
       for (let ri = 0; ri < 4; ri++) {
-        const phase  = ((t * 0.003) + ri * 0.25) % 1
+        const phase = ((t * 0.003) + ri * 0.25) % 1
         const radius = phase * Math.min(W, H) * 0.3
-        const alpha  = (1 - phase) * 0.065
+        const alpha = (1 - phase) * 0.065
+
         ctx.beginPath()
         ctx.arc(rcx, rcy, radius, 0, Math.PI * 2)
         ctx.strokeStyle = `rgba(232,255,0,${alpha})`
         ctx.lineWidth = 0.8
         ctx.stroke()
       }
+
       // Center dot
       const dotPulse = Math.sin(t * 0.045) * 0.3 + 0.7
+
       ctx.beginPath()
       ctx.arc(rcx, rcy, 2, 0, Math.PI * 2)
       ctx.fillStyle = `rgba(232,255,0,${dotPulse * 0.45})`
       ctx.fill()
 
-      // ── Corner HUD brackets ───────────────────────────
-      const bS = 22, bG = 32
+      // Corner HUD brackets
+      const bS = 22
+      const bG = 32
+
       ctx.strokeStyle = 'rgba(232,255,0,0.2)'
       ctx.lineWidth = 1.2
-      ;[[bG, bG], [W - bG, bG], [bG, H - bG], [W - bG, H - bG]].forEach(([bx, by], idx) => {
+
+      const corners = [
+        [bG, bG],
+        [W - bG, bG],
+        [bG, H - bG],
+        [W - bG, H - bG],
+      ]
+
+      corners.forEach(([bx, by], idx) => {
         const sx = idx % 2 === 0 ? 1 : -1
         const sy = idx < 2 ? 1 : -1
+
         ctx.beginPath()
         ctx.moveTo(bx, by + sy * bS)
         ctx.lineTo(bx, by)
@@ -88,15 +134,64 @@ function HeroCanvas() {
       animId = requestAnimationFrame(draw)
     }
 
-    draw()
+    const startAnimation = () => {
+      if (
+        animId === null &&
+        isIntersecting &&
+        document.visibilityState === 'visible'
+      ) {
+        animId = requestAnimationFrame(draw)
+      }
+    }
+
+    const stopAnimation = () => {
+      if (animId !== null) {
+        cancelAnimationFrame(animId)
+        animId = null
+      }
+    }
+
+    resize()
+
+    const observer = new IntersectionObserver(([entry]) => {
+      isIntersecting = entry.isIntersecting
+
+      if (isIntersecting) {
+        startAnimation()
+      } else {
+        stopAnimation()
+      }
+    })
+
+    observer.observe(canvas)
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        startAnimation()
+      } else {
+        stopAnimation()
+      }
+    }
+
+    window.addEventListener('resize', resize)
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+
     return () => {
-      cancelAnimationFrame(animId)
+      stopAnimation()
+      observer.disconnect()
       window.removeEventListener('resize', resize)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
     }
   }, [])
 
-  return <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none" />
+  return (
+    <canvas
+      ref={canvasRef}
+      className="absolute inset-0 w-full h-full pointer-events-none"
+    />
+  )
 }
+
 
 function StatBadge({ number, label, delay }) {
   return (

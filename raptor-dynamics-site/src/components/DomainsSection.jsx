@@ -86,90 +86,226 @@ const applications = [
   },
 ]
 
-function DomainCard({ domain, index }) {
-  const [expanded, setExpanded] = useState(false)
 
+function DomainCard({ domain, index, onExplore, isSelected }) {
   return (
     <motion.div
-      layout="position"
-      className="relative group overflow-hidden clip-corner flex flex-col"
+      layout
+      className="relative group overflow-hidden clip-corner flex flex-col h-full min-h-[390px]"
       style={{
-        background: domain.accent ? 'rgba(232,255,0,0.06)' : 'rgba(255,255,255,0.04)',
-        border: `1px solid ${domain.accent ? 'rgba(232,255,0,0.2)' : 'rgba(255,255,255,0.1)'}`,
+        background: domain.accent
+          ? 'rgba(232,255,0,0.06)'
+          : 'rgba(255,255,255,0.04)',
+        border: `1px solid ${
+          isSelected
+            ? 'rgba(232,255,0,0.65)'
+            : domain.accent
+              ? 'rgba(232,255,0,0.2)'
+              : 'rgba(255,255,255,0.1)'
+        }`,
         backdropFilter: 'blur(20px) saturate(160%)',
         WebkitBackdropFilter: 'blur(20px) saturate(160%)',
-        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), 0 4px 24px rgba(0,0,0,0.2)',
+        boxShadow: isSelected
+          ? '0 0 22px rgba(232,255,0,0.08)'
+          : 'inset 0 1px 0 rgba(255,255,255,0.12), 0 4px 24px rgba(0,0,0,0.2)',
       }}
-      whileHover={{
-        y: -6,
-        borderColor: domain.accent ? 'rgba(232,255,0,0.45)' : 'rgba(255,255,255,0.2)',
-      }}
+      whileHover={{ y: -5 }}
       transition={{ type: 'spring', stiffness: 300, damping: 22 }}
     >
       {/* Top bar */}
-      <div className="flex items-center justify-between px-5 py-3 border-b" style={{ borderColor: 'rgba(255,255,255,0.06)' }}>
-        <span className="text-[10px] tracking-[0.25em] uppercase font-semibold" style={{ color: 'rgba(245,245,245,0.35)' }}>
+      <div
+        className="flex items-center justify-between px-5 py-3 border-b"
+        style={{ borderColor: 'rgba(255,255,255,0.06)' }}
+      >
+        <span
+          className="text-[10px] tracking-[0.25em] uppercase font-semibold"
+          style={{ color: 'rgba(245,245,245,0.35)' }}
+        >
           {domain.id}
         </span>
-        <span className="text-lg" style={{ color: 'var(--color-accent)', opacity: 0.6 }}>{domain.icon}</span>
+
+        <span
+          className="text-lg"
+          style={{ color: 'var(--color-accent)', opacity: 0.7 }}
+        >
+          {domain.icon}
+        </span>
       </div>
 
-      <div className="p-5">
-        <div className="text-[10px] tracking-[0.2em] uppercase mb-2" style={{ color: 'rgba(245,245,245,0.35)' }}>
+      {/* Card content */}
+      <div className="p-5 flex flex-col flex-1">
+        <div
+          className="text-[10px] tracking-[0.2em] uppercase mb-2"
+          style={{ color: 'rgba(245,245,245,0.35)' }}
+        >
           {domain.subtitle}
         </div>
-        <h3 className="font-display text-2xl md:text-3xl tracking-wide mb-3" style={{ color: 'var(--color-text)' }}>
+
+        <h3
+          className="font-display text-2xl md:text-3xl tracking-wide mb-3"
+          style={{ color: 'var(--color-text)' }}
+        >
           {domain.title}
         </h3>
-        <p className="text-sm leading-relaxed" style={{ color: 'rgba(245,245,245,0.5)', minHeight: '6rem' }}>
+
+        <p
+          className="text-sm leading-relaxed"
+          style={{ color: 'rgba(245,245,245,0.5)' }}
+        >
           {domain.desc}
         </p>
 
-        <div className="mt-4 flex items-center justify-between pt-4">
+        {/* Explore button */}
+        <div className="mt-auto pt-8 flex items-center justify-between">
           <motion.button
-            onClick={() => setExpanded(!expanded)}
-            className="flex items-center gap-2 text-xs font-semibold tracking-widest uppercase"
-            style={{ color: domain.accent ? 'var(--color-accent)' : 'rgba(245,245,245,0.8)' }}
-            whileHover={{ gap: expanded ? 4 : 8 }}
+            type="button"
+            onClick={() => onExplore(domain)}
+            aria-expanded={isSelected}
+            className="flex items-center gap-2 text-xs font-semibold tracking-widest uppercase cursor-pointer"
+            style={{ color: 'var(--color-accent)' }}
+            whileHover={{ gap: 10 }}
+            whileTap={{ scale: 0.97 }}
             transition={{ duration: 0.2 }}
           >
-            {expanded ? 'Hide Details ↑' : 'Explore Domain →'}
+            {isSelected ? 'Viewing Details' : 'Explore Domain'}
+
+            <motion.span
+              animate={{ x: isSelected ? 0 : [0, 4, 0] }}
+              transition={{
+                duration: 1.5,
+                repeat: isSelected ? 0 : Infinity,
+                ease: 'easeInOut',
+              }}
+            >
+              →
+            </motion.span>
           </motion.button>
-          <motion.div
+
+          <div
             className="w-5 h-5 flex-shrink-0"
             style={{
-              borderRight: `1px solid ${domain.accent ? 'rgba(232,255,0,0.3)' : 'rgba(255,255,255,0.1)'}`,
-              borderBottom: `1px solid ${domain.accent ? 'rgba(232,255,0,0.3)' : 'rgba(255,255,255,0.1)'}`,
+              borderRight: '1px solid rgba(232,255,0,0.3)',
+              borderBottom: '1px solid rgba(232,255,0,0.3)',
             }}
-            animate={{ opacity: [0.4, 1, 0.4] }}
-            transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut', delay: index * 0.3 }}
           />
         </div>
       </div>
 
-      <AnimatePresence initial={false}>
-        {expanded && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3, ease: 'easeInOut' }}
-            className="overflow-hidden"
-            style={{ borderTop: '1px solid rgba(255,255,255,0.06)', background: 'rgba(0,0,0,0.2)' }}
+      {/* Hover glow */}
+      <motion.div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(ellipse 60% 40% at 50% 0%, rgba(232,255,0,0.08) 0%, transparent 70%)',
+        }}
+        initial={{ opacity: 0 }}
+        whileHover={{ opacity: 1 }}
+        transition={{ duration: 0.3 }}
+      />
+    </motion.div>
+  )
+}
+
+
+function DomainDetails({ domain, onClose }) {
+  return (
+    <AnimatePresence mode="wait">
+      {domain && (
+        <motion.div
+          key={domain.id}
+          initial={{ opacity: 0, y: 20, height: 0 }}
+          animate={{ opacity: 1, y: 0, height: 'auto' }}
+          exit={{ opacity: 0, y: -10, height: 0 }}
+          transition={{ duration: 0.35, ease: 'easeInOut' }}
+          className="overflow-hidden"
+        >
+          <div
+            className="relative mt-6 p-6 md:p-8 clip-corner"
+            style={{
+              background: 'rgba(232,255,0,0.035)',
+              border: '1px solid rgba(232,255,0,0.25)',
+              boxShadow: '0 10px 40px rgba(0,0,0,0.2)',
+            }}
           >
-            <div className="p-5 pt-4 space-y-4">
+            <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-5 mb-8">
               <div>
-                <div className="text-[9px] tracking-widest uppercase font-bold mb-1.5" style={{ color: 'rgba(245,245,245,0.3)' }}>Key Focus</div>
-                <div className="text-xs leading-relaxed" style={{ color: 'rgba(245,245,245,0.6)' }}>
-                  {domain.details.focus.join(' • ')}
+                <div
+                  className="text-xs tracking-[0.25em] uppercase mb-3"
+                  style={{ color: 'var(--color-accent)' }}
+                >
+                  DOMAIN {domain.id} / {domain.subtitle}
                 </div>
+
+                <h3
+                  className="font-display text-3xl md:text-4xl tracking-wide"
+                  style={{ color: 'var(--color-text)' }}
+                >
+                  {domain.title}
+                </h3>
+
+                <p
+                  className="text-sm leading-relaxed mt-3 max-w-2xl"
+                  style={{ color: 'rgba(245,245,245,0.55)' }}
+                >
+                  {domain.desc}
+                </p>
               </div>
-              
+
+              <button
+                type="button"
+                onClick={onClose}
+                className="self-start px-4 py-2 text-xs font-bold tracking-widest uppercase cursor-pointer transition-colors"
+                style={{
+                  color: 'var(--color-accent)',
+                  border: '1px solid rgba(232,255,0,0.25)',
+                }}
+              >
+                Close ×
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div>
-                <div className="text-[9px] tracking-widest uppercase font-bold mb-1.5" style={{ color: 'rgba(245,245,245,0.3)' }}>Tools & Software</div>
+                <div
+                  className="text-[10px] tracking-[0.2em] uppercase font-bold mb-3"
+                  style={{ color: 'rgba(245,245,245,0.35)' }}
+                >
+                  Key Focus Areas
+                </div>
+
+                <ul className="space-y-2">
+                  {domain.details.focus.map((item) => (
+                    <li
+                      key={item}
+                      className="text-sm leading-relaxed flex gap-2"
+                      style={{ color: 'rgba(245,245,245,0.7)' }}
+                    >
+                      <span style={{ color: 'var(--color-accent)' }}>›</span>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div>
+                <div
+                  className="text-[10px] tracking-[0.2em] uppercase font-bold mb-3"
+                  style={{ color: 'rgba(245,245,245,0.35)' }}
+                >
+                  Tools & Software
+                </div>
+
                 <div className="flex flex-wrap gap-2">
-                  {domain.details.tools.map(tool => (
-                    <span key={tool} className="px-2 py-0.5 text-[10px] rounded-sm" style={{ background: 'rgba(255,255,255,0.08)', color: 'rgba(245,245,245,0.7)' }}>
+                  {domain.details.tools.map((tool) => (
+                    <span
+                      key={tool}
+                      className="px-3 py-1.5 text-xs rounded-sm"
+                      style={{
+                        background: 'rgba(255,255,255,0.07)',
+                        color: 'rgba(245,245,245,0.75)',
+                        border: '1px solid rgba(255,255,255,0.08)',
+                      }}
+                    >
                       {tool}
                     </span>
                   ))}
@@ -177,25 +313,25 @@ function DomainCard({ domain, index }) {
               </div>
 
               <div>
-                <div className="text-[9px] tracking-widest uppercase font-bold mb-1.5" style={{ color: 'rgba(245,245,245,0.3)' }}>Objective</div>
-                <div className="text-xs font-medium leading-relaxed italic" style={{ color: domain.accent ? 'var(--color-accent)' : '#fff', opacity: 0.8 }}>
-                  "{domain.details.mission}"
+                <div
+                  className="text-[10px] tracking-[0.2em] uppercase font-bold mb-3"
+                  style={{ color: 'rgba(245,245,245,0.35)' }}
+                >
+                  Domain Objective
                 </div>
+
+                <p
+                  className="text-sm leading-relaxed italic font-medium"
+                  style={{ color: 'var(--color-accent)' }}
+                >
+                  "{domain.details.mission}"
+                </p>
               </div>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Hover glow sweep */}
-      <motion.div
-        className="absolute inset-0 pointer-events-none"
-        style={{ background: `radial-gradient(ellipse 60% 40% at 50% 0%, ${domain.accent ? 'rgba(232,255,0,0.08)' : 'rgba(255,255,255,0.04)'} 0%, transparent 70%)` }}
-        initial={{ opacity: 0 }}
-        whileHover={{ opacity: 1 }}
-        transition={{ duration: 0.3 }}
-      />
-    </motion.div>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   )
 }
 
@@ -241,6 +377,7 @@ function AppCard({ app, index }) {
 }
 
 export default function DomainsSection() {
+  const [selectedDomain, setSelectedDomain] = useState(null)
   return (
     <>
       {/* ═══════════════ DOMAINS ═══════════════ */}
@@ -278,13 +415,35 @@ export default function DomainsSection() {
           </ScrollReveal>
         </div>
 
-        <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-start" stagger={0.1} delayChildren={0.2}>
-          {domains.map((domain, i) => (
-            <StaggerItem key={domain.id} variant="fadeUp">
-              <DomainCard domain={domain} index={i} />
-            </StaggerItem>
-          ))}
-        </StaggerContainer>
+        <StaggerContainer
+  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch"
+  stagger={0.1}
+  delayChildren={0.2}
+>
+  {domains.map((domain, i) => (
+    <StaggerItem
+      key={domain.id}
+      variant="fadeUp"
+      className="h-full"
+    >
+      <DomainCard
+        domain={domain}
+        index={i}
+        isSelected={selectedDomain?.id === domain.id}
+        onExplore={(selected) => {
+          setSelectedDomain((current) =>
+            current?.id === selected.id ? null : selected
+          )
+        }}
+      />
+    </StaggerItem>
+  ))}
+</StaggerContainer>
+
+<DomainDetails
+  domain={selectedDomain}
+  onClose={() => setSelectedDomain(null)}
+/>
       </section>
 
       {/* ═══════════════ APPLICATIONS ═══════════════ */}

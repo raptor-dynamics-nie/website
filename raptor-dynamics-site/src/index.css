@@ -1,3 +1,4 @@
+
 @import "tailwindcss";
 
 @layer base {
@@ -16,7 +17,9 @@
     --color-glow: rgba(232, 255, 0, 0.15);
   }
 
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
@@ -33,26 +36,25 @@
     color: var(--color-text);
     font-family: var(--font-body);
     overflow-x: hidden;
-    cursor: none;
-    /* Promote entire page to its own stacking context */
+    cursor: auto;
     isolation: isolate;
   }
 
-  /* Skip rendering off-screen sections — biggest single perf win */
+  /* Skip rendering off-screen sections */
   section {
     content-visibility: auto;
-    /* Reserve approximate section height so scroll position stays stable */
     contain-intrinsic-size: 0 600px;
   }
 
-  /* Promote animated elements to GPU layer */
-  [data-motion], canvas {
+  /* Promote animated elements to GPU layers where appropriate */
+  [data-motion],
+  canvas {
     will-change: transform;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
   }
 
-  /* Avoid layout thrash on images */
+  /* Image defaults */
   img {
     display: block;
     max-width: 100%;
@@ -62,26 +64,31 @@
   ::-webkit-scrollbar {
     width: 4px;
   }
+
   ::-webkit-scrollbar-track {
     background: var(--color-bg);
   }
+
   ::-webkit-scrollbar-thumb {
     background: rgba(255, 255, 255, 0.15);
     border-radius: 4px;
   }
+
   ::-webkit-scrollbar-thumb:hover {
     background: var(--color-accent);
   }
 
   /* Hide scrollbar for horizontal scrolling containers */
   .hide-scrollbar {
-    -ms-overflow-style: none;  /* IE and Edge */
-    scrollbar-width: none;  /* Firefox */
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
+
   .hide-scrollbar::-webkit-scrollbar {
     display: none;
   }
-  /* Selection */
+
+  /* Text selection */
   ::selection {
     background: var(--color-accent);
     color: #000;
@@ -123,7 +130,9 @@
   }
 
   .glow-accent {
-    box-shadow: 0 0 40px var(--color-glow), 0 0 80px rgba(232, 255, 0, 0.05);
+    box-shadow:
+      0 0 40px var(--color-glow),
+      0 0 80px rgba(232, 255, 0, 0.05);
   }
 
   .glow-text {
@@ -140,15 +149,34 @@
   }
 
   .clip-corner {
-    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+    clip-path: polygon(
+      0 0,
+      calc(100% - 16px) 0,
+      100% 16px,
+      100% 100%,
+      0 100%
+    );
   }
 
   .clip-corner-lg {
-    clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 0 100%);
+    clip-path: polygon(
+      0 0,
+      calc(100% - 24px) 0,
+      100% 24px,
+      100% 100%,
+      0 100%
+    );
   }
 
   .clip-corner-both {
-    clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+    clip-path: polygon(
+      16px 0,
+      100% 0,
+      100% calc(100% - 16px),
+      calc(100% - 16px) 100%,
+      0 100%,
+      0 16px
+    );
   }
 
   .marquee-wrapper {
@@ -163,21 +191,31 @@
   }
 
   @keyframes marquee {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
+    from {
+      transform: translateX(0);
+    }
+
+    to {
+      transform: translateX(-50%);
+    }
   }
 
   @keyframes shimmer {
-    0% { background-position: -200% center; }
-    100% { background-position: 200% center; }
+    0% {
+      background-position: -200% center;
+    }
+
+    100% {
+      background-position: 200% center;
+    }
   }
 
   .skeleton-block {
     background: linear-gradient(
       90deg,
-      rgba(255,255,255,0.04) 25%,
-      rgba(255,255,255,0.09) 50%,
-      rgba(255,255,255,0.04) 75%
+      rgba(255, 255, 255, 0.04) 25%,
+      rgba(255, 255, 255, 0.09) 50%,
+      rgba(255, 255, 255, 0.04) 75%
     );
     background-size: 200% 100%;
     animation: shimmer 1.6s ease-in-out infinite;
@@ -185,26 +223,51 @@
   }
 
   @keyframes scanline {
-    0% { transform: translateY(-100%); }
-    100% { transform: translateY(100vh); }
+    0% {
+      transform: translateY(-100%);
+    }
+
+    100% {
+      transform: translateY(100vh);
+    }
   }
 
   @keyframes pulse-dot {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.4; transform: scale(0.8); }
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    50% {
+      opacity: 0.4;
+      transform: scale(0.8);
+    }
   }
 
   @keyframes float {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-12px); }
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+
+    50% {
+      transform: translateY(-12px);
+    }
   }
 
   @keyframes grid-fade {
-    0%, 100% { opacity: 0.04; }
-    50% { opacity: 0.08; }
+    0%,
+    100% {
+      opacity: 0.04;
+    }
+
+    50% {
+      opacity: 0.08;
+    }
   }
 
-  /* PRD: Video CSS specifications */
+  /* About video */
   .about-video-container {
     width: 100%;
     aspect-ratio: 1 / 1;
@@ -218,4 +281,6 @@
     display: block;
   }
 }
-
+html, body, * {
+  cursor: auto !important;
+}
